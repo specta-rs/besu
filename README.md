@@ -104,7 +104,8 @@ carries the column's name, type and nullability in the type system.
 | [`besu`](besu) | The query builders and expression DSL: select, insert, update, delete, joins, upserts, aggregates, transactions and raw SQL. |
 | [`besu-schema`](besu-schema) | One serialisable schema IR shared by migrations, introspection and DDL generation. |
 | [`besu-macros`](besu-macros) | `#[derive(Table)]`. |
-| [`besu-sqlite`](besu-sqlite) · [`besu-postgres`](besu-postgres) · [`besu-mysql`](besu-mysql) | Dialects, drivers, DDL and introspection for each database. |
+| [`besu-sqlite`](besu-sqlite) · [`besu-postgres`](besu-postgres) · [`besu-mysql`](besu-mysql) · [`besu-libsql`](besu-libsql) | Dialects, drivers, DDL and introspection for each database. |
+| [`besu-sqlite-dialect`](besu-sqlite-dialect) | The SQLite dialect, DDL and introspection with no driver, shared by `besu-sqlite` and `besu-libsql`. |
 | [`besu-any`](besu-any) | `AnyDatabase`: one type over all three backends, chosen from a connection string. |
 | [`besu-bridge`](besu-bridge) | A `Driver` that runs a query in a browser by posting it to a server, with the JSON wire format and both halves of the bridge. |
 | [`besu-cli`](cli) | `besu push`, `besu pull`, `besu generate` and `besu migrate`. |
@@ -122,6 +123,7 @@ compatibility path for code that wants its pool or TLS story:
 | Crate | Default driver | Optional driver |
 | ----- | -------------- | --------------- |
 | `besu-sqlite` | `Native`: `rusqlite` on a dedicated connection thread | `Sqlx`: a `sqlx::SqlitePool`, behind the `sqlx` feature |
+| `besu-libsql` | `Libsql`: the official `libsql` crate, local by default | `remote` / `replica`: Turso and embedded replicas, behind features |
 | `besu-postgres` | `Native`: `tokio-postgres` over a `deadpool-postgres` pool, `NoTls` | `Sqlx`: a `sqlx::PgPool`, behind the `sqlx` feature |
 | `besu-mysql` | `Native`: a `mysql_async` pool, no TLS | `Sqlx`: a `sqlx::MySqlPool`, behind the `sqlx` feature |
 

@@ -6,7 +6,9 @@ members = [
     "./besu-macros",
     "./besu-any",
     "./besu-schema",
+    "./besu-sqlite-dialect",
     "./besu-sqlite",
+    "./besu-libsql",
     "./besu-postgres",
     "./besu-mysql",
     "./besu-bridge",
@@ -29,7 +31,9 @@ besu-core = { path = "./besu-core", version = "0.1.0" }
 besu-macros = { path = "./besu-macros", version = "0.1.0" }
 besu-any = { path = "./besu-any", version = "0.1.0" }
 besu-schema = { path = "./besu-schema", version = "0.1.0" }
+besu-sqlite-dialect = { path = "./besu-sqlite-dialect", version = "0.1.0" }
 besu-sqlite = { path = "./besu-sqlite", version = "0.1.0", default-features = false }
+besu-libsql = { path = "./besu-libsql", version = "0.1.0", default-features = false }
 besu-postgres = { path = "./besu-postgres", version = "0.1.0", default-features = false }
 besu-mysql = { path = "./besu-mysql", version = "0.1.0", default-features = false }
 besu-bridge = { path = "./besu-bridge", version = "0.1.0", default-features = false }

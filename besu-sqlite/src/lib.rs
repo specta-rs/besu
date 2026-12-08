@@ -1,6 +1,7 @@
 //! [SQLite](https://www.sqlite.org) dialect and drivers for [Besu](https://docs.rs/besu).
 //!
-//! The dialect and the DDL are always available. Execution comes in two flavours:
+//! The dialect, the DDL and introspection are always available: they live in the driver-free
+//! `besu-sqlite-dialect` crate, which this crate re-exports. Execution comes in two flavours:
 //!
 //! - `Native`, behind the default `native` feature, is `rusqlite` on a dedicated
 //!   connection thread. It has no sqlx in its path, a single connection instead of a pool,
@@ -171,26 +172,24 @@
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![forbid(unsafe_code)]
 
-mod ddl;
-mod dialect;
-#[cfg(any(feature = "sqlx", feature = "native"))]
-mod introspect;
 #[cfg(feature = "native")]
 mod native;
 #[cfg(feature = "sqlx")]
 mod sqlx;
 
-/// The suffix a table rebuild gives its scratch copy.
-///
-/// `ddl` appends this suffix and a unique per-rebuild nonce, then renames the table into
-/// place at the end. The rebuild is transactional, so it never has to delete a stale object
-/// with this name.
-pub(crate) const REBUILD_SUFFIX: &str = "__besu_tmp";
+// The dialect, the DDL and introspection live in a driver-free crate so a driver for another
+// SQLite-compatible engine can share them without linking this crate's rusqlite or sqlx.
+pub use besu_sqlite_dialect::{SQLite, SQLiteDdl, introspect};
 
-pub use ddl::SQLiteDdl;
-pub use dialect::SQLite;
-#[cfg(any(feature = "sqlx", feature = "native"))]
-pub use introspect::introspect;
+/// Pieces of the generated table-rebuild plan that a driver for a SQLite-compatible
+/// database needs in order to run it safely.
+///
+/// This is an implementation detail of the SQLite dialect, not part of the supported public
+/// API. `besu-libsql` uses it so the two crates cannot drift on the envelope they recognise.
+#[doc(hidden)]
+pub mod rebuild {
+    pub use besu_sqlite_dialect::rebuild::*;
+}
 #[cfg(feature = "native")]
 pub use native::{Native, NativeError, NativeOutput, NativeRow, NativeTransaction};
 #[cfg(feature = "sqlx")]

@@ -1,0 +1,56 @@
+[package]
+name = "besu-libsql"
+description = "libSQL dialect and driver for Besu."
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+categories = ["database"]
+documentation = "https://docs.rs/besu-libsql/latest/besu-libsql"
+keywords = ["database", "libsql", "sqlite", "query-builder", "typesafe"]
+
+[package.metadata."docs.rs"]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[features]
+# The local driver is the default: it embeds libSQL's SQLite fork and speaks no network.
+default = ["native"]
+native = ["dep:libsql"]
+# Remote databases and embedded replicas need libSQL's HTTP stack. They are opt-in because
+# the TLS implementation that comes with it is a much larger dependency than the local
+# engine, and most local builds never open a socket.
+remote = ["native", "libsql/remote", "libsql/tls"]
+replica = ["native", "libsql/replication", "libsql/tls"]
+# Encryption-at-rest for a local or replica database.
+encryption = ["native", "libsql/encryption"]
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+uuid = { workspace = true, features = ["v4"] }
+chrono = { workspace = true }
+serde_json = { workspace = true }
+tempfile = "3"
+libsql = { version = "0.10", default-features = false, features = ["core"] }
+besu = { workspace = true, features = ["derive", "migrate"] }
+
+[dependencies]
+besu-core = { workspace = true }
+besu-schema = { workspace = true }
+besu = { workspace = true, features = ["derive", "migrate"] }
+# The dialect, DDL and introspection are shared with `besu-sqlite`, but that package's
+# driver features are what carry rusqlite, sqlx and a bundled SQLite. Depending on the
+# driver-free dialect crate instead keeps them out of this crate's graph, so libSQL's own
+# SQLite fork is the only one linked.
+besu-sqlite-dialect = { workspace = true }
+futures-core = { workspace = true }
+libsql = { version = "0.10", optional = true, default-features = false, features = ["core"] }
+chrono = { workspace = true }
+uuid = { workspace = true }
+serde_json = { workspace = true }

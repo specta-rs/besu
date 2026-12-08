@@ -73,7 +73,11 @@ let sql = db.select(users).filter(users.age.gt(18)).to_sql()?;
 No pool, no connection string, no server — and the SQL is the real SQL, not an approximation
 produced by a second implementation.
 
-A dialect can have more than one driver, and three do. `besu-sqlite` has `Native`, the
+A dialect can have more than one driver, and four crates do. The SQLite dialect, DDL and
+introspection live in `besu-sqlite-dialect`, which names no driver and links no SQLite
+library; `besu-sqlite` and `besu-libsql` both re-export it, so the two SQLite drivers cannot
+drift and neither pulls the other's SQLite into its binary. `besu-libsql` adds a driver
+through the official `libsql` crate. `besu-sqlite` has `Native`, the
 default, which is `rusqlite` on a dedicated connection thread, and `Sqlx` behind the optional
 `sqlx` feature. `besu-postgres` has the same split: `Native` is the default and is
 `tokio-postgres` over a `deadpool-postgres` pool, while `Sqlx` is opt-in. `besu-mysql`

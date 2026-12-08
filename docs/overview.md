@@ -58,7 +58,8 @@ The compiler is the first reviewer. These are errors, not runtime failures:
 | [`besu`](../besu) | The builders and expression DSL: select, insert, update, delete, joins, upserts, aggregates, transactions, raw SQL |
 | [`besu-schema`](../besu-schema) | One serialisable schema IR shared by migrations, introspection and DDL generation |
 | [`besu-macros`](../besu-macros) | `#[derive(Table)]` |
-| [`besu-sqlite`](../besu-sqlite) · [`besu-postgres`](../besu-postgres) · [`besu-mysql`](../besu-mysql) | Dialect, driver, DDL and introspection for each database |
+| [`besu-sqlite`](../besu-sqlite) · [`besu-postgres`](../besu-postgres) · [`besu-mysql`](../besu-mysql) · [`besu-libsql`](../besu-libsql) | Dialect, driver, DDL and introspection for each database |
+| [`besu-sqlite-dialect`](../besu-sqlite-dialect) | The SQLite dialect, DDL and introspection with no driver, shared by `besu-sqlite` and `besu-libsql` |
 | [`besu-any`](../besu-any) | `AnyDatabase`: one type over all three backends, chosen from a connection string |
 | [`besu-bridge`](../besu-bridge) | A `Driver` that runs a query in a browser by posting it to a server, with the JSON wire format and both halves of the bridge |
 | [`besu-cli`](../cli) | `besu push`, `besu pull`, `besu generate`, `besu migrate` |

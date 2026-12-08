@@ -13,12 +13,11 @@ use sqlx::{
     },
 };
 
-use crate::SQLite;
-use crate::SQLiteDdl;
-use crate::ddl::{
+use besu_sqlite_dialect::rebuild::{
     REBUILD_BEGIN, REBUILD_COMMIT, REBUILD_FOREIGN_KEYS_OFF, REBUILD_FOREIGN_KEYS_ON,
     is_foreign_key_check, split_rebuild,
 };
+use besu_sqlite_dialect::{SQLite, SQLiteDdl};
 
 /// A [`besu_core::Driver`] for SQLite, backed by [`sqlx`].
 ///
@@ -272,7 +271,7 @@ impl besu::SchemaDriver for Sqlx {
 
     async fn introspect(&self) -> Result<besu::schema::Schema, Self::Error> {
         let db = besu::Database::new(self.clone());
-        crate::introspect::introspect(&db).await
+        besu_sqlite_dialect::introspect(&db).await
     }
 
     /// Run every schema statement on one connection.

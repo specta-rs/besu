@@ -51,6 +51,9 @@ required-features = ["sqlx"]
 [dependencies]
 besu-core = { workspace = true }
 besu-schema = { workspace = true }
+# The dialect, the DDL and introspection. They are driver-free, so a driver for another
+# SQLite-compatible engine can share them without linking rusqlite or sqlx.
+besu-sqlite-dialect = { workspace = true }
 besu = { workspace = true, features = ["derive", "migrate"] }
 sqlx = { workspace = true, optional = true, features = ["sqlite", "chrono", "uuid", "json"] }
 # `bundled` compiles SQLite from source, so a native build does not need a system library
