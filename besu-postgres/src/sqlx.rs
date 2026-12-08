@@ -1120,14 +1120,14 @@ impl Driver for Sqlx {
 
     async fn query(&self, sql: &Sql<Postgres>) -> Result<Vec<Self::Row>, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .fetch_all(&self.pool)
             .await
     }
 
     async fn execute(&self, sql: &Sql<Postgres>) -> Result<Self::Output, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .execute(&self.pool)
             .await
     }
@@ -1137,7 +1137,7 @@ impl Driver for Sqlx {
         sql: &'a Sql<Postgres>,
     ) -> Result<besu_core::RowStream<'a, Self>, Self::Error> {
         let arguments = arguments(sql)?;
-        Ok(sqlx::query_with(sql.sql(), arguments).fetch(&self.pool))
+        Ok(sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments).fetch(&self.pool))
     }
 }
 
@@ -1170,7 +1170,7 @@ impl TransactionDriver for Sqlx {
         sql: &Sql<Postgres>,
     ) -> Result<Vec<Self::Row>, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .fetch_all(&mut **tx)
             .await
     }
@@ -1180,7 +1180,7 @@ impl TransactionDriver for Sqlx {
         sql: &Sql<Postgres>,
     ) -> Result<Self::Output, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .execute(&mut **tx)
             .await
     }
@@ -1190,7 +1190,7 @@ impl TransactionDriver for Sqlx {
         sql: &'c Sql<Postgres>,
     ) -> Result<besu_core::RowStream<'c, Self>, Self::Error> {
         let arguments = arguments(sql)?;
-        Ok(sqlx::query_with(sql.sql(), arguments).fetch(&mut **tx))
+        Ok(sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments).fetch(&mut **tx))
     }
 }
 
@@ -1433,7 +1433,7 @@ fn decode_numeric_binary(bytes: &[u8]) -> Result<(bool, u128), &'static str> {
         return Err("a NUMERIC with a fractional part cannot be decoded as an integer");
     }
     if bytes.len() < 8
-        || (bytes.len() - 8) % 2 != 0
+        || !(bytes.len() - 8).is_multiple_of(2)
         || usize::from(ndigits) != (bytes.len() - 8) / 2
     {
         return Err("malformed NUMERIC value");
@@ -1876,7 +1876,7 @@ fn decode_numeric_decimal(bytes: &[u8]) -> Result<String, &'static str> {
         return Err("malformed NUMERIC value");
     }
     if bytes.len() < 8
-        || (bytes.len() - 8) % 2 != 0
+        || !(bytes.len() - 8).is_multiple_of(2)
         || usize::from(ndigits) != (bytes.len() - 8) / 2
     {
         return Err("malformed NUMERIC value");

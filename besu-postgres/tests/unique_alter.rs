@@ -40,7 +40,10 @@ async fn adding_column_unique_rejects_duplicates() {
         &column("email", true),
     );
     for statement in ddl {
-        sqlx::query(&statement).execute(&mut db).await.unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(statement.as_str()))
+            .execute(&mut db)
+            .await
+            .unwrap();
     }
 
     let result = sqlx::query(
@@ -70,7 +73,10 @@ async fn dropping_column_unique_uses_the_catalog_constraint_name() {
         &column("e'mail", true),
         &column("e'mail", false),
     ) {
-        sqlx::query(&statement).execute(&mut db).await.unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(statement.as_str()))
+            .execute(&mut db)
+            .await
+            .unwrap();
     }
 
     let result = sqlx::query(
@@ -103,7 +109,7 @@ async fn dropping_column_unique_refuses_ambiguous_constraints() {
         &column("email", false),
     );
     assert_eq!(statements.len(), 1);
-    let error = sqlx::query(&statements[0])
+    let error = sqlx::query(sqlx::AssertSqlSafe(statements[0].as_str()))
         .execute(&mut db)
         .await
         .unwrap_err();
@@ -136,7 +142,10 @@ async fn adding_a_primary_key_creates_the_constraint() {
         &column("email", false),
         &keyed,
     ) {
-        sqlx::query(&statement).execute(&mut db).await.unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(statement.as_str()))
+            .execute(&mut db)
+            .await
+            .unwrap();
     }
 
     let constraints: i64 = sqlx::query_scalar(
@@ -174,7 +183,10 @@ async fn dropping_a_primary_key_uses_the_catalog_constraint_name() {
         &keyed,
         &column("email", false),
     ) {
-        sqlx::query(&statement).execute(&mut db).await.unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(statement.as_str()))
+            .execute(&mut db)
+            .await
+            .unwrap();
     }
 
     let constraints: i64 = sqlx::query_scalar(

@@ -879,20 +879,20 @@ pub(crate) fn render_limit<D: Dialect>(out: &mut Sql<D>, limit: Option<i64>, off
 pub(crate) fn render_order<D: Dialect>(out: &mut Sql<D>, clause: &mut OrderClause) {
     // MySQL has no `NULLS FIRST` / `NULLS LAST`, so the standard emulation is to sort by
     // `expr IS NULL` first. That produces the same ordering for the common cases.
-    if !D::SUPPORTS_NULLS_ORDER {
-        if let Some(nulls) = clause.nulls {
-            out.push_raw("(");
-            // Render a copy for the `IS NULL` test: rendering moves the expression's bound
-            // values into the statement, so rendering the same node twice would bind `NULL`
-            // for every parameter the second time.
-            let mut null_test = clause.expr.clone();
-            null_test.render(out);
-            out.push_raw(" IS NULL) ");
-            out.push_raw(match nulls {
-                NullsOrder::First => "DESC, ",
-                NullsOrder::Last => "ASC, ",
-            });
-        }
+    if !D::SUPPORTS_NULLS_ORDER
+        && let Some(nulls) = clause.nulls
+    {
+        out.push_raw("(");
+        // Render a copy for the `IS NULL` test: rendering moves the expression's bound
+        // values into the statement, so rendering the same node twice would bind `NULL`
+        // for every parameter the second time.
+        let mut null_test = clause.expr.clone();
+        null_test.render(out);
+        out.push_raw(" IS NULL) ");
+        out.push_raw(match nulls {
+            NullsOrder::First => "DESC, ",
+            NullsOrder::Last => "ASC, ",
+        });
     }
 
     clause.expr.render(out);
@@ -901,12 +901,12 @@ pub(crate) fn render_order<D: Dialect>(out: &mut Sql<D>, clause: &mut OrderClaus
         Order::Desc => " DESC",
     });
 
-    if D::SUPPORTS_NULLS_ORDER {
-        if let Some(nulls) = clause.nulls {
-            out.push_raw(match nulls {
-                NullsOrder::First => " NULLS FIRST",
-                NullsOrder::Last => " NULLS LAST",
-            });
-        }
+    if D::SUPPORTS_NULLS_ORDER
+        && let Some(nulls) = clause.nulls
+    {
+        out.push_raw(match nulls {
+            NullsOrder::First => " NULLS FIRST",
+            NullsOrder::Last => " NULLS LAST",
+        });
     }
 }

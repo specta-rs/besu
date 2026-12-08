@@ -91,9 +91,9 @@ impl Sqlx {
     }
 }
 
-fn add<'q, T>(arguments: &mut SqliteArguments<'q>, value: T) -> Result<(), sqlx::Error>
+fn add<'q, T>(arguments: &mut SqliteArguments, value: T) -> Result<(), sqlx::Error>
 where
-    T: 'q + sqlx::Encode<'q, Sqlite> + sqlx::Type<Sqlite>,
+    T: sqlx::Encode<'q, Sqlite> + sqlx::Type<Sqlite>,
 {
     arguments.add(value).map_err(sqlx::Error::Encode)
 }
@@ -112,7 +112,7 @@ fn text(capacity: usize, write: impl FnOnce(&mut String) -> core::fmt::Result) -
     out
 }
 
-fn arguments<'q>(sql: &'q Sql<SQLite>) -> Result<SqliteArguments<'q>, sqlx::Error> {
+fn arguments(sql: &Sql<SQLite>) -> Result<SqliteArguments, sqlx::Error> {
     let mut arguments = SqliteArguments::default();
     // The argument count is already known, so the vector behind `SqliteArguments` can be
     // sized once instead of doubling three or four times on the way to a wide statement.
@@ -205,7 +205,7 @@ fn arguments<'q>(sql: &'q Sql<SQLite>) -> Result<SqliteArguments<'q>, sqlx::Erro
 /// benchmark has to time [`arguments`] with no database in the way, and that function is
 /// private to this crate, so this is the one seam it gets.
 #[doc(hidden)]
-pub fn arguments_for_bench(sql: &Sql<SQLite>) -> Result<SqliteArguments<'_>, sqlx::Error> {
+pub fn arguments_for_bench(sql: &Sql<SQLite>) -> Result<SqliteArguments, sqlx::Error> {
     arguments(sql)
 }
 
@@ -245,14 +245,14 @@ impl Driver for Sqlx {
 
     async fn query(&self, sql: &Sql<SQLite>) -> Result<Vec<Self::Row>, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .fetch_all(&self.pool)
             .await
     }
 
     async fn execute(&self, sql: &Sql<SQLite>) -> Result<Self::Output, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .execute(&self.pool)
             .await
     }
@@ -262,7 +262,7 @@ impl Driver for Sqlx {
         sql: &'a Sql<SQLite>,
     ) -> Result<besu_core::RowStream<'a, Self>, Self::Error> {
         let arguments = arguments(sql)?;
-        Ok(sqlx::query_with(sql.sql(), arguments).fetch(&self.pool))
+        Ok(sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments).fetch(&self.pool))
     }
 }
 
@@ -286,7 +286,9 @@ impl besu::SchemaDriver for Sqlx {
                 run_rebuild(&mut connection, body).await?;
                 statements = rest;
             } else {
-                sqlx::query(statement).execute(&mut *connection).await?;
+                sqlx::query(sqlx::AssertSqlSafe(statement.as_str()))
+                    .execute(&mut *connection)
+                    .await?;
                 statements = rest;
             }
         }
@@ -311,7 +313,7 @@ impl Drop for RebuildConnection<'_> {
 
 impl RebuildConnection<'_> {
     async fn execute(&mut self, statement: &str) -> Result<(), sqlx::Error> {
-        sqlx::query(statement)
+        sqlx::query(sqlx::AssertSqlSafe(statement))
             .execute(&mut **self.connection)
             .await?;
         Ok(())
@@ -383,7 +385,11 @@ async fn valid_views(connection: &mut PoolConnection<Sqlite>) -> Result<Vec<Stri
     let mut views = Vec::new();
     for name in names {
         let sql = format!("SELECT * FROM {} LIMIT 0", SQLiteDdl.quote(&name));
-        if sqlx::query(&sql).fetch_all(&mut **connection).await.is_ok() {
+        if sqlx::query(sqlx::AssertSqlSafe(&*sql))
+            .fetch_all(&mut **connection)
+            .await
+            .is_ok()
+        {
             views.push(name);
         }
     }
@@ -396,7 +402,7 @@ async fn validate_views(
 ) -> Result<(), sqlx::Error> {
     for view in views {
         let sql = format!("SELECT * FROM {} LIMIT 0", SQLiteDdl.quote(view));
-        sqlx::query(&sql)
+        sqlx::query(sqlx::AssertSqlSafe(&*sql))
             .fetch_all(&mut **guard.connection)
             .await
             .map_err(|error| {
@@ -416,9 +422,10 @@ async fn execute_rebuild_statement(
         return guard.execute(statement).await;
     }
 
-    let rows: Vec<(String, Option<i64>, String, i64)> = sqlx::query_as(statement)
-        .fetch_all(&mut **guard.connection)
-        .await?;
+    let rows: Vec<(String, Option<i64>, String, i64)> =
+        sqlx::query_as(sqlx::AssertSqlSafe(statement))
+            .fetch_all(&mut **guard.connection)
+            .await?;
     if let Some((table, rowid, parent, constraint)) = rows.into_iter().next() {
         let rowid = match rowid {
             Some(rowid) => rowid.to_string(),
@@ -451,7 +458,7 @@ impl TransactionDriver for Sqlx {
         sql: &Sql<SQLite>,
     ) -> Result<Vec<Self::Row>, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .fetch_all(&mut **tx)
             .await
     }
@@ -461,7 +468,7 @@ impl TransactionDriver for Sqlx {
         sql: &Sql<SQLite>,
     ) -> Result<Self::Output, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .execute(&mut **tx)
             .await
     }
@@ -471,7 +478,7 @@ impl TransactionDriver for Sqlx {
         sql: &'c Sql<SQLite>,
     ) -> Result<besu_core::RowStream<'c, Self>, Self::Error> {
         let arguments = arguments(sql)?;
-        Ok(sqlx::query_with(sql.sql(), arguments).fetch(&mut **tx))
+        Ok(sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments).fetch(&mut **tx))
     }
 }
 

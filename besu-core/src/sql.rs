@@ -150,11 +150,11 @@ impl<D: Dialect> Sql<D> {
 
     /// Append raw SQL verbatim, taking ownership when possible.
     pub fn push_owned(&mut self, sql: &'static str) {
-        if let Cow::Borrowed(existing) = &self.sql {
-            if existing.is_empty() {
-                self.sql = Cow::Borrowed(sql);
-                return;
-            }
+        if let Cow::Borrowed(existing) = &self.sql
+            && existing.is_empty()
+        {
+            self.sql = Cow::Borrowed(sql);
+            return;
         }
         self.sql.to_mut().push_str(sql);
     }

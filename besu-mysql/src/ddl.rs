@@ -448,14 +448,14 @@ impl Ddl for MySqlDdl {
         // `TEXT` and `BLOB` columns cannot carry an inline `UNIQUE`, so their uniqueness is
         // declared as a prefix key instead.
         for column in &table.columns {
-            if column.unique {
-                if let Uniqueness::Prefix(prefix) = uniqueness(&column.ty) {
-                    sql.push_str(", UNIQUE KEY ");
-                    sql.push_str(&self.quote(&column.name));
-                    sql.push_str(" (");
-                    sql.push_str(&self.quote(&column.name));
-                    sql.push_str(&format!("({prefix}))"));
-                }
+            if column.unique
+                && let Uniqueness::Prefix(prefix) = uniqueness(&column.ty)
+            {
+                sql.push_str(", UNIQUE KEY ");
+                sql.push_str(&self.quote(&column.name));
+                sql.push_str(" (");
+                sql.push_str(&self.quote(&column.name));
+                sql.push_str(&format!("({prefix}))"));
             }
         }
 
@@ -567,16 +567,17 @@ impl Ddl for MySqlDdl {
             // type needs a prefix is followed by a separate `CREATE UNIQUE INDEX`.
             Change::AddColumn { table, column } => {
                 let mut statements = vec![self.add_column(table, column)];
-                if column.unique && column.generated.is_none() {
-                    if let Uniqueness::Prefix(prefix) = uniqueness(&column.ty) {
-                        statements.push(format!(
-                            "CREATE UNIQUE INDEX {} ON {} ({}({}))",
-                            self.quote(&column.name),
-                            self.quote_table(table),
-                            self.quote(&column.name),
-                            prefix
-                        ));
-                    }
+                if column.unique
+                    && column.generated.is_none()
+                    && let Uniqueness::Prefix(prefix) = uniqueness(&column.ty)
+                {
+                    statements.push(format!(
+                        "CREATE UNIQUE INDEX {} ON {} ({}({}))",
+                        self.quote(&column.name),
+                        self.quote_table(table),
+                        self.quote(&column.name),
+                        prefix
+                    ));
                 }
                 statements
             }

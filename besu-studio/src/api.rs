@@ -442,15 +442,15 @@ fn cast_type<D: Dialect>() -> &'static str {
 /// compared with an `INTEGER` column is a type error there. SQLite and MySQL coerce the
 /// text for us, so the cast would only add parentheses.
 fn bind_text<D: Dialect>(sql: &mut Sql<D>, ty: Option<&TypeDef>, value: &str) {
-    if D::NAME == "postgres" {
-        if let Some(ty) = ty {
-            sql.push_raw("CAST(");
-            sql.bind(value);
-            sql.push_raw(" AS ");
-            sql.push_raw(&D::type_name(ty.clone()));
-            sql.push_raw(")");
-            return;
-        }
+    if D::NAME == "postgres"
+        && let Some(ty) = ty
+    {
+        sql.push_raw("CAST(");
+        sql.bind(value);
+        sql.push_raw(" AS ");
+        sql.push_raw(&D::type_name(ty.clone()));
+        sql.push_raw(")");
+        return;
     }
 
     sql.bind(value);
@@ -459,23 +459,23 @@ fn bind_text<D: Dialect>(sql: &mut Sql<D>, ty: Option<&TypeDef>, value: &str) {
 /// Bind one JSON value for a column, casting on PostgreSQL for the same reason as
 /// [`bind_text`].
 fn bind_json<D: Dialect>(sql: &mut Sql<D>, ty: &TypeDef, value: &Value) -> Result<(), ApiError> {
-    if let Value::String(text) = value {
-        if is_bytes(ty) {
-            let bytes = match text.strip_prefix("hex:") {
-                Some(hex) => decode_hex(hex)?,
-                None => text.as_bytes().to_vec(),
-            };
-            if D::NAME == "postgres" {
-                sql.push_raw("CAST(");
-                sql.bind_value(SqlValue::Bytes(bytes));
-                sql.push_raw(" AS ");
-                sql.push_raw(&D::type_name(ty.clone()));
-                sql.push_raw(")");
-            } else {
-                sql.bind_value(SqlValue::Bytes(bytes));
-            }
-            return Ok(());
+    if let Value::String(text) = value
+        && is_bytes(ty)
+    {
+        let bytes = match text.strip_prefix("hex:") {
+            Some(hex) => decode_hex(hex)?,
+            None => text.as_bytes().to_vec(),
+        };
+        if D::NAME == "postgres" {
+            sql.push_raw("CAST(");
+            sql.bind_value(SqlValue::Bytes(bytes));
+            sql.push_raw(" AS ");
+            sql.push_raw(&D::type_name(ty.clone()));
+            sql.push_raw(")");
+        } else {
+            sql.bind_value(SqlValue::Bytes(bytes));
         }
+        return Ok(());
     }
 
     let text = json_text(value, ty);
@@ -493,13 +493,13 @@ fn bind_json<D: Dialect>(sql: &mut Sql<D>, ty: &TypeDef, value: &Value) -> Resul
 }
 
 fn decode_hex(hex: &str) -> Result<Vec<u8>, ApiError> {
-    if hex.len() % 2 != 0 {
+    if !hex.len().is_multiple_of(2) {
         return Err(ApiError::bad_request(
             "a hex byte value needs pairs of digits",
         ));
     }
     let mut bytes = Vec::with_capacity(hex.len() / 2);
-    for pair in hex.as_bytes().chunks_exact(2) {
+    for pair in hex.as_bytes().as_chunks::<2>().0 {
         let high = hex_digit(pair[0]).ok_or_else(|| {
             ApiError::bad_request("a hex byte value contains a non-hexadecimal digit")
         })?;
@@ -830,10 +830,10 @@ fn integer_value(text: &str) -> Value {
         }
         return Value::String(text.to_owned());
     }
-    if let Ok(value) = text.parse::<u64>() {
-        if value <= JS_SAFE_INTEGER_MAX as u64 {
-            return Value::from(value);
-        }
+    if let Ok(value) = text.parse::<u64>()
+        && value <= JS_SAFE_INTEGER_MAX as u64
+    {
+        return Value::from(value);
     }
     Value::String(text.to_owned())
 }
