@@ -535,7 +535,6 @@ fn query(
     let mut statement = connection.prepare(sql)?;
     let columns: Arc<[String]> = statement
         .column_names()
-        .into_iter()
         .map(ToOwned::to_owned)
         .collect::<Vec<_>>()
         .into();

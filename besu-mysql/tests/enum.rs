@@ -17,11 +17,13 @@ const SERVER: &str = "mysql://root:besu@localhost:53306";
 /// run.
 async fn fresh(name: &str) -> besu::Database<Sqlx> {
     let admin = MySqlPool::connect(SERVER).await.unwrap();
-    sqlx::query(&format!("DROP DATABASE IF EXISTS `{name}`"))
-        .execute(&admin)
-        .await
-        .unwrap();
-    sqlx::query(&format!("CREATE DATABASE `{name}`"))
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "DROP DATABASE IF EXISTS `{name}`"
+    )))
+    .execute(&admin)
+    .await
+    .unwrap();
+    sqlx::query(sqlx::AssertSqlSafe(format!("CREATE DATABASE `{name}`")))
         .execute(&admin)
         .await
         .unwrap();

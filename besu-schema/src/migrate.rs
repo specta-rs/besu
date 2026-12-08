@@ -347,13 +347,13 @@ impl Migrator {
         for migration in &sorted {
             if let Some(record) = applied.iter().find(|a| a.version == migration.version) {
                 verify_checksums(record, migration)?;
-            } else if let Some(latest) = applied.last() {
-                if migration.version <= latest.version {
-                    return Err(MigrationError::OutOfOrderMigration {
-                        version: migration.version,
-                        latest_applied: latest.version,
-                    });
-                }
+            } else if let Some(latest) = applied.last()
+                && migration.version <= latest.version
+            {
+                return Err(MigrationError::OutOfOrderMigration {
+                    version: migration.version,
+                    latest_applied: latest.version,
+                });
             }
         }
 

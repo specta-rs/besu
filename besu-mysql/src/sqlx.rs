@@ -319,14 +319,14 @@ impl Driver for Sqlx {
 
     async fn query(&self, sql: &Sql<MySqlDialect>) -> Result<Vec<Self::Row>, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .fetch_all(&self.pool)
             .await
     }
 
     async fn execute(&self, sql: &Sql<MySqlDialect>) -> Result<Self::Output, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .execute(&self.pool)
             .await
     }
@@ -336,7 +336,7 @@ impl Driver for Sqlx {
         sql: &'a Sql<MySqlDialect>,
     ) -> Result<besu_core::RowStream<'a, Self>, Self::Error> {
         let arguments = arguments(sql)?;
-        Ok(sqlx::query_with(sql.sql(), arguments).fetch(&self.pool))
+        Ok(sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments).fetch(&self.pool))
     }
 }
 
@@ -369,7 +369,7 @@ impl TransactionDriver for Sqlx {
         sql: &Sql<MySqlDialect>,
     ) -> Result<Vec<Self::Row>, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .fetch_all(&mut **tx)
             .await
     }
@@ -379,7 +379,7 @@ impl TransactionDriver for Sqlx {
         sql: &Sql<MySqlDialect>,
     ) -> Result<Self::Output, Self::Error> {
         let arguments = arguments(sql)?;
-        sqlx::query_with(sql.sql(), arguments)
+        sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments)
             .execute(&mut **tx)
             .await
     }
@@ -389,7 +389,7 @@ impl TransactionDriver for Sqlx {
         sql: &'c Sql<MySqlDialect>,
     ) -> Result<besu_core::RowStream<'c, Self>, Self::Error> {
         let arguments = arguments(sql)?;
-        Ok(sqlx::query_with(sql.sql(), arguments).fetch(&mut **tx))
+        Ok(sqlx::query_with(sqlx::AssertSqlSafe(sql.sql()), arguments).fetch(&mut **tx))
     }
 }
 

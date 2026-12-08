@@ -37,7 +37,7 @@ pub(crate) fn encode(bytes: &[u8]) -> String {
 /// turns it into a decode error that already names the column.
 pub(crate) fn decode(text: &str) -> Result<Vec<u8>, &'static str> {
     let bytes = text.as_bytes();
-    if bytes.len() % 4 != 0 {
+    if !bytes.len().is_multiple_of(4) {
         return Err("base64 text must be a multiple of four characters");
     }
 

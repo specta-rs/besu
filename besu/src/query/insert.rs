@@ -133,7 +133,7 @@ impl InsertQuery {
             return out;
         }
 
-        if stride == 0 || self.values.len() % stride != 0 {
+        if stride == 0 || !self.values.len().is_multiple_of(stride) {
             out.set_error(Error::invalid_query(alloc::format!(
                 "`insert` produced {} value(s) for an insert with {} column(s); \
                  `Insertable` must return one entry per column",

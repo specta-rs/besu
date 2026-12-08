@@ -220,18 +220,19 @@ impl Policy {
             tracing::debug!(target: TARGET, kind, args, elapsed = ?elapsed, sql, "statement");
         }
 
-        if let Some(threshold) = self.slow {
-            if elapsed >= threshold && tracing::enabled!(target: TARGET, tracing::Level::WARN) {
-                tracing::warn!(
-                    target: TARGET,
-                    kind,
-                    args,
-                    elapsed = ?elapsed,
-                    threshold = ?threshold,
-                    sql,
-                    "slow statement"
-                );
-            }
+        if let Some(threshold) = self.slow
+            && elapsed >= threshold
+            && tracing::enabled!(target: TARGET, tracing::Level::WARN)
+        {
+            tracing::warn!(
+                target: TARGET,
+                kind,
+                args,
+                elapsed = ?elapsed,
+                threshold = ?threshold,
+                sql,
+                "slow statement"
+            );
         }
     }
 
@@ -248,18 +249,19 @@ impl Policy {
             );
         }
 
-        if let Some(threshold) = self.slow {
-            if elapsed >= threshold && tracing::enabled!(target: TARGET, tracing::Level::WARN) {
-                tracing::warn!(
-                    target: TARGET,
-                    kind,
-                    args = sql.args().len(),
-                    elapsed = ?elapsed,
-                    threshold = ?threshold,
-                    sql = %sql.sql(),
-                    "slow statement"
-                );
-            }
+        if let Some(threshold) = self.slow
+            && elapsed >= threshold
+            && tracing::enabled!(target: TARGET, tracing::Level::WARN)
+        {
+            tracing::warn!(
+                target: TARGET,
+                kind,
+                args = sql.args().len(),
+                elapsed = ?elapsed,
+                threshold = ?threshold,
+                sql = %sql.sql(),
+                "slow statement"
+            );
         }
     }
 }

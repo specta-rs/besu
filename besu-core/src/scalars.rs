@@ -1091,7 +1091,7 @@ impl Geometry {
     /// Wrap the hex spelling of EWKB, which is what PostGIS's output function writes.
     pub fn from_hex(text: &str) -> Result<Self, ParseValueError> {
         let text = text.trim();
-        if text.len() % 2 != 0 {
+        if !text.len().is_multiple_of(2) {
             return Err(ParseValueError::new(text, "hexadecimal EWKB"));
         }
         let mut bytes = Vec::with_capacity(text.len() / 2);
@@ -1104,7 +1104,7 @@ impl Geometry {
                 _ => None,
             }
         };
-        for pair in digits.chunks_exact(2) {
+        for pair in digits.as_chunks::<2>().0 {
             let high =
                 nibble(pair[0]).ok_or_else(|| ParseValueError::new(text, "hexadecimal EWKB"))?;
             let low =
@@ -1359,8 +1359,10 @@ impl Vector {
             return Err(malformed());
         }
         let values = payload
-            .chunks_exact(4)
-            .map(|value| f32::from_be_bytes([value[0], value[1], value[2], value[3]]))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|value| f32::from_be_bytes(*value))
             .collect();
         Ok(Self(values))
     }

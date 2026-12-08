@@ -1979,7 +1979,7 @@ fn decode_numeric_binary(bytes: &[u8]) -> Result<(bool, u128), &'static str> {
     if scale != 0 {
         return Err("a NUMERIC with a fractional part cannot be decoded as an integer");
     }
-    if (bytes.len() - 8) % 2 != 0 || usize::from(ndigits) != (bytes.len() - 8) / 2 {
+    if !(bytes.len() - 8).is_multiple_of(2) || usize::from(ndigits) != (bytes.len() - 8) / 2 {
         return Err("malformed NUMERIC value");
     }
     if ndigits == 0 {
@@ -2033,7 +2033,7 @@ fn decode_numeric_decimal(bytes: &[u8]) -> Result<String, &'static str> {
     if dscale < 0 {
         return Err("malformed NUMERIC value");
     }
-    if (bytes.len() - 8) % 2 != 0 || usize::from(ndigits) != (bytes.len() - 8) / 2 {
+    if !(bytes.len() - 8).is_multiple_of(2) || usize::from(ndigits) != (bytes.len() - 8) / 2 {
         return Err("malformed NUMERIC value");
     }
 
