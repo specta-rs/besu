@@ -5,8 +5,8 @@ which knows how to run it. Keeping them apart is what lets Besu render a complet
 with no database attached — the tests and the CLI depend on that.
 
 `besu-sqlite` is the smallest complete driver; `besu-postgres` and `besu-mysql` follow the
-same shape. Read one of them alongside this page. Two crates carry a second implementation of
-the same dialect:
+same shape. Read one of them alongside this page. Several crates carry more than one driver
+for the same dialect:
 
 - `besu-sqlite` has a synchronous `rusqlite` driver, the default `Native`, which is the worked
   example for the connection-thread design below. `Sqlx` is opt-in behind the `sqlx` feature.
@@ -17,6 +17,11 @@ the same dialect:
 - `besu-mysql` has a `mysql_async` driver, the default `Native`: a pool, a per-connection
   prepared-statement cache, MySQL's binary protocol, and one generic introspection shared with
   the sqlx driver, which is behind the optional `sqlx` feature.
+- `besu-libsql` is a second driver for the SQLite dialect rather than a new dialect: libSQL is
+  a SQLite fork, so `Libsql` re-exports the dialect, DDL and introspection from
+  `besu-sqlite-dialect` and wraps the official `libsql` crate. That shared crate is what lets
+  the two SQLite drivers agree without either linking the other's SQLite. The default build is
+  local; `remote` and `replica` features add Turso and embedded-replica modes.
 
 ## The traits
 

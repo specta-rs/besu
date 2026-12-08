@@ -1,0 +1,27 @@
+[package]
+name = "besu-sqlite-dialect"
+description = "The SQLite dialect, DDL generation and introspection for Besu."
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+categories = ["database"]
+documentation = "https://docs.rs/besu-sqlite-dialect/latest/besu-sqlite-dialect"
+keywords = ["database", "sqlite", "query-builder", "typesafe"]
+
+[package.metadata."docs.rs"]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints]
+workspace = true
+
+[dependencies]
+besu-core = { workspace = true }
+besu-schema = { workspace = true }
+# Only `Database` and the `sql!` macro are used, to type and build `introspect`'s catalogue
+# queries. Neither the derive nor the migration helpers are needed here.
+besu = { workspace = true }

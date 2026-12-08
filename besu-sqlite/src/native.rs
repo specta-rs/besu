@@ -40,9 +40,8 @@ use rusqlite::{
     types::{Value as SqlValue, ValueRef},
 };
 
-use crate::SQLite;
-use crate::SQLiteDdl;
-use crate::ddl::{is_foreign_key_check, split_rebuild};
+use besu_sqlite_dialect::rebuild::{is_foreign_key_check, split_rebuild};
+use besu_sqlite_dialect::{SQLite, SQLiteDdl};
 
 /// Everything the native SQLite driver can fail with.
 ///
@@ -668,7 +667,7 @@ impl besu::SchemaDriver for Native {
 
     async fn introspect(&self) -> Result<besu::schema::Schema, Self::Error> {
         let db = besu::Database::new(self.clone());
-        crate::introspect::introspect(&db).await
+        besu_sqlite_dialect::introspect(&db).await
     }
 
     /// Run every schema statement on the one connection, in order.
